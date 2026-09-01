@@ -46,6 +46,14 @@ build_deps_libfabric:
   variables:
     BACKEND: libfabric
 
+# TODO: RCCL CI requires an AMD GPU runner, a ROCm base image, and a
+# backend=rccl variant in the spack ghex/oomph packages.
+# build_deps_rccl:
+#   variables:
+#     BACKEND: rccl
+#   extends:
+#     - .build_deps_template
+
 .build_template:
   extends: .container-builder-cscs-gh200
   timeout: 15 minutes
@@ -91,6 +99,16 @@ build_libfabric:
     - job: build_deps_libfabric
       artifacts: true
 
+# TODO: RCCL CI requires an AMD GPU runner, a ROCm base image, and a
+# backend=rccl variant in the spack ghex/oomph packages.
+# build_rccl:
+#   extends: .build_template
+#   variables:
+#     BACKEND: rccl
+#   needs:
+#     - job: build_deps_rccl
+#       artifacts: true
+
 .test_template_base:
   extends: .container-runner-clariden-gh200
   variables:
@@ -131,6 +149,12 @@ build_libfabric:
   extends: .test_parallel_job
   needs:
     - job: build_nccl
+      artifacts: true
+
+.test_parallel_rccl:
+  extends: .test_parallel_job
+  needs:
+    - job: build_rccl
       artifacts: true
 
 .test_parallel_mpi:
@@ -189,6 +213,25 @@ test_parallel_8_nccl:
   extends: .test_parallel_nccl
   variables:
     SLURM_NTASKS: 8
+
+# TODO: RCCL CI requires an AMD GPU runner, a ROCm base image, and a
+# backend=rccl variant in the spack ghex/oomph packages.
+# test_serial_rccl:
+#   extends: .test_serial_template
+#   needs:
+#     - job: build_rccl
+#       artifacts: true
+#   image: $BUILD_IMAGE
+
+# test_parallel_2_rccl:
+#   extends: .test_parallel_rccl
+#   variables:
+#     SLURM_NTASKS: 2
+
+# test_parallel_4_rccl:
+#   extends: .test_parallel_rccl
+#   variables:
+#     SLURM_NTASKS: 4
 
 test_serial_mpi:
   extends: .test_serial_template

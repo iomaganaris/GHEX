@@ -439,10 +439,11 @@ class communication_object
         handle_type>
     exchange_u(Iterator first, Iterator last)
     {
-        if (std::string(m_comm.get_transport_option("name")) == "nccl")
+        const std::string backend_name = m_comm.get_transport_option("name");
+        if (backend_name == "nccl" || backend_name == "rccl")
         {
             throw std::runtime_error(
-                "GHEX: optimized regular-grid GPU exchange is not supported with NCCL backend");
+                "GHEX: optimized regular-grid GPU exchange is not supported with NCCL/RCCL backends");
         }
         using gpu_mem_t = buffer_memory<gpu>;
         using field_type = std::remove_reference_t<decltype(first->get_field())>;
@@ -844,11 +845,11 @@ class communication_object
         //
         // The additional synchronization when CPU memory is involved is a pessimization that could
         // theoretically be avoided by separately tracking CPU and GPU memory communication, and
-        // only waiting for the CPU requests. However, in practice e.g. with NCCL, the communication
-        // with CPU and GPU memory happens in one NCCL group so waiting for a CPU request means
-        // waiting for all communication anyway. CPU memory communication with NCCL also only works
-        // on unified memory architectures. One should avoid communicating CPU and GPU
-        // memory with the same communicator.
+        // only waiting for the CPU requests. However, in practice e.g. with NCCL/RCCL, the
+        // communication with CPU and GPU memory happens in one NCCL/RCCL group so waiting for a CPU
+        // request means waiting for all communication anyway. CPU memory communication with
+        // NCCL/RCCL also only works on unified memory architectures. One should avoid communicating
+        // CPU and GPU memory with the same communicator.
         using cpu_mem_t = buffer_memory<cpu>;
         auto& m = std::get<cpu_mem_t>(m_mem);
         if (!m_comm.is_stream_aware() || !m.recv_memory.empty()) { m_comm.wait_all(); }

@@ -37,6 +37,8 @@ def test_context_mpi4py(thread_safe):
     except RuntimeError as e:
         if ghex.__config__["transport"] == "NCCL" and thread_safe:
             assert str(e) == "NCCL not supported with thread_safe = true"
+        elif ghex.__config__["transport"] == "RCCL" and thread_safe:
+            assert str(e) == "RCCL not supported with thread_safe = true"
         else:
             raise
 

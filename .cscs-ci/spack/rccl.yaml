@@ -1,0 +1,9 @@
+spack:
+  specs:
+  - ghex@master backend=rccl +rocm amdgpu_target=gfx90a +python
+  view: false
+  concretizer:
+    unify: true
+  packages:
+    oomph:
+      require: '@main'

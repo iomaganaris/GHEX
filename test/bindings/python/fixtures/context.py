@@ -28,8 +28,8 @@ def thread_safe(request):
 
 @pytest.fixture
 def context(thread_safe):
-    if ghex.__config__["transport"] == "NCCL" and thread_safe:
-        pytest.skip("NCCL not supported with thread_safe = true")
+    if ghex.__config__["transport"] in ("NCCL", "RCCL") and thread_safe:
+        pytest.skip("NCCL/RCCL not supported with thread_safe = true")
     ctx = make_context(MPI.COMM_WORLD, thread_safe)
     yield ctx
     # Explicit cleanup to ensure UCX/MPI resources are released.
@@ -55,8 +55,8 @@ def mpi_cart_comm():
 
 @pytest.fixture
 def cart_context(mpi_cart_comm, thread_safe):
-    if ghex.__config__["transport"] == "NCCL" and thread_safe:
-        pytest.skip("NCCL not supported with thread_safe = true")
+    if ghex.__config__["transport"] in ("NCCL", "RCCL") and thread_safe:
+        pytest.skip("NCCL/RCCL not supported with thread_safe = true")
     ctx = make_context(mpi_cart_comm, thread_safe)
     yield ctx
     # Explicit cleanup to ensure UCX/MPI resources are released.

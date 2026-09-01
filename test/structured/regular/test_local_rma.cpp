@@ -377,7 +377,7 @@ TEST_F(mpi_test_fixture, rma_exchange)
     }
     catch (std::runtime_error const& e)
     {
-        if (thread_safe) { ghex::test::handle_nccl_thread_safe_exception(e); }
-        else { ghex::test::handle_nccl_self_comm_exception(e); }
+        if (thread_safe) { ghex::test::handle_nccl_like_thread_safe_exception(e); }
+        else { ghex::test::handle_nccl_like_self_comm_exception(e); }
     }
 }

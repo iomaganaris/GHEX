@@ -5,6 +5,8 @@ COPY . /ghex
 WORKDIR /ghex
 
 ARG BACKEND
+ARG GPU_TYPE=NVIDIA
+ARG GPU_ARCH_FLAG=-DCMAKE_CUDA_ARCHITECTURES=90
 ARG NUM_PROCS
 RUN spack -e ci build-env ghex -- \
         cmake -G Ninja -B build \
@@ -16,9 +18,9 @@ RUN spack -e ci build-env ghex -- \
             -DGHEX_USE_BUNDLED_GTEST=ON \
             -DGHEX_USE_BUNDLED_OOMPH=OFF \
             -DGHEX_USE_BUNDLED_GRIDTOOLS=OFF \
-            -DCMAKE_CUDA_ARCHITECTURES=90 \
+            $GPU_ARCH_FLAG \
             -DGHEX_USE_GPU=ON \
-            -DGHEX_GPU_TYPE=NVIDIA \
+            -DGHEX_GPU_TYPE=$GPU_TYPE \
             -DGHEX_BUILD_PYTHON_BINDINGS=ON \
             -DMPIEXEC_EXECUTABLE="" \
             -DMPIEXEC_NUMPROC_FLAG="" \
